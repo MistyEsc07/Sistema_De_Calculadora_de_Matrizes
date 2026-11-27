@@ -1,4 +1,4 @@
-#Apresentação
+# Apresentação
  Olá! Aqui eu irei te explicar não somente como usar o código da calculadora como apresentar suas funcionalidades, ou seja
 as variáveis que foram denominadas, matrizes que é o centro do código, for, if, while e funções que estão sendo utilizadas 
 nesse programa para que fique mais fácil a compreensão antes de utiliza-ló. <3
