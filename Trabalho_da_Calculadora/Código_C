@@ -1,1 +1,251 @@
 
+#include <stdio.h>
+#include <math.h>
+
+#define MAX 10
+
+double matrizes[MAX][MAX][MAX];
+double resultado[MAX][MAX];
+double temp[MAX][MAX];
+
+int linhas[MAX], colunas[MAX];
+int l, c;
+
+void cadastrar(int n) {
+    for (int m = 0; m < n; m++) {
+        printf("\nMatriz %d\n", m + 1);
+        printf("Digite a quantidade de linhas: ");
+        scanf("%d", &linhas[m]);
+        printf("Digite a quantidade de colunas: ");
+        scanf("%d", &colunas[m]);
+
+        while (linhas[m] < 1 || linhas[m] > MAX ||
+               colunas[m] < 1 || colunas[m] > MAX) {
+            printf("Dimensões invalidas! Digite novamente.\n");
+            printf("Linhas: ");
+            scanf("%d", &linhas[m]);
+            printf("Colunas: ");
+            scanf("%d", &colunas[m]);
+        }
+
+        for (int i = 0; i < linhas[m]; i++) {
+            for (int j = 0; j < colunas[m]; j++) {
+                printf("Elemento [%d][%d]: ", i + 1, j + 1);
+                scanf("%lf", &matrizes[m][i][j]);
+            }
+        }
+    }
+}
+
+void exibir() {
+    for (int i = 0; i < l; i++) {
+        for (int j = 0; j < c; j++) {
+            printf("%.2lf\t", resultado[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+void copiar() {
+    for (int i = 0; i < l; i++) {
+        for (int j = 0; j < c; j++) {
+            resultado[i][j] = temp[i][j];
+        }
+    }
+}
+
+int somar(int m) {
+    if (l != linhas[m] || c != colunas[m])
+        return 0;
+
+    for (int i = 0; i < l; i++) {
+        for (int j = 0; j < c; j++) {
+            temp[i][j] = resultado[i][j] + matrizes[m][i][j];
+        }
+    }
+
+    copiar();
+    return 1;
+}
+
+int subtrair(int m) {
+    if (l != linhas[m] || c != colunas[m])
+        return 0;
+
+    for (int i = 0; i < l; i++) {
+        for (int j = 0; j < c; j++) {
+            temp[i][j] = resultado[i][j] - matrizes[m][i][j];
+        }
+    }
+
+    copiar();
+    return 1;
+}
+
+int multiplicar(double b[MAX][MAX], int bl, int bc) {
+    if (c != bl)
+        return 0;
+
+    for (int i = 0; i < l; i++) {
+        for (int j = 0; j < bc; j++) {
+            temp[i][j] = 0;
+
+            for (int x = 0; x < c; x++) {
+                temp[i][j] += resultado[i][x] * b[x][j];
+            }
+        }
+    }
+
+    c = bc;
+    copiar();
+
+    return 1;
+}
+
+int inversa(int m, double inv[MAX][MAX]) {
+    double aux[MAX][MAX * 2];
+    int n = linhas[m];
+
+    if (linhas[m] != colunas[m])
+        return 0;
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            aux[i][j] = matrizes[m][i][j];
+            aux[i][j + n] = 0;
+        }
+
+        aux[i][i + n] = 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        int pivo = i;
+
+        for (int j = i + 1; j < n; j++) {
+            if (fabs(aux[j][i]) > fabs(aux[pivo][i]))
+                pivo = j;
+        }
+
+        if (pivo != i) {
+            for (int j = 0; j < 2 * n; j++) {
+                double troca = aux[i][j];
+                aux[i][j] = aux[pivo][j];
+                aux[pivo][j] = troca;
+            }
+        }
+
+        if (fabs(aux[i][i]) < 0.0000001)
+            return 0;
+
+        double valor = aux[i][i];
+
+        for (int j = 0; j < 2 * n; j++)
+            aux[i][j] /= valor;
+
+        for (int j = 0; j < n; j++) {
+            if (j != i) {
+                double fator = aux[j][i];
+
+                for (int x = 0; x < 2 * n; x++)
+                    aux[j][x] -= fator * aux[i][x];
+            }
+        }
+    }
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            inv[i][j] = aux[i][j + n];
+        }
+    }
+
+    return 1;
+}
+
+int dividir(int m) {
+    double inv[MAX][MAX];
+
+    if (linhas[m] != colunas[m]) {
+        printf("A matriz divisora deve ser quadrada!\n");
+        return 0;
+    }
+
+    if (c != linhas[m]) {
+        printf("Dimensões incompatíveis para divisão!\n");
+        return 0;
+    }
+
+    if (!inversa(m, inv)) {
+        printf("A matriz divisora e singular e não possui inversa!\n");
+        return 0;
+    }
+
+    return multiplicar(inv, linhas[m], colunas[m]);
+}
+
+int main() {
+    int n, opcao, sucesso;
+
+    printf("Quantidade de matrizes: ");
+    scanf("%d", &n);
+
+    while (n < 2 || n > MAX) {
+        printf("Digite uma quantidade entre 2 e 10: ");
+        scanf("%d", &n);
+    }
+
+    cadastrar(n);
+
+    do {
+        printf("\nEscolha qual operação deseja realizar com as matrizes que cadastrou anteriormente\n");
+        printf("\nUm lembrete, você pode realizar quntas operações quiser\n");
+        printf("1 - Adição\n");
+        printf("2 - Subtração\n");
+        printf("3 - Multiplicação\n");
+        printf("4 - Divisão\n");
+        printf("5 - Encerrar\n");
+        printf("Sua escolha: ");
+        scanf("%d", &opcao);
+
+        if (opcao >= 1 && opcao <= 4) {
+
+            l = linhas[0];
+            c = colunas[0];
+
+            for (int i = 0; i < l; i++) {
+                for (int j = 0; j < c; j++) {
+                    resultado[i][j] = matrizes[0][i][j];
+                }
+            }
+
+            sucesso = 1;
+            for (int m = 1; m < n; m++) {
+                if (opcao == 1)
+                    sucesso = somar(m);
+                else if (opcao == 2)
+                    sucesso = subtrair(m);
+                else if (opcao == 3)
+                    sucesso = multiplicar(matrizes[m],
+                                         linhas[m], colunas[m]);
+                else if (opcao == 4)
+                    sucesso = dividir(m);
+                if (!sucesso) {
+                    if (opcao == 1 || opcao == 2)
+                        printf("Dimensões incompatíveis!\n");
+                    break;
+                }
+            }
+
+            if (sucesso) {
+                printf("\nO resultado da sua operação escolhida é: \n");
+                exibir();
+            }
+        }
+
+        else if (opcao != 5) {
+            printf("Opção invalida!\n");
+        }
+
+    } while (opcao != 5);
+    printf("\nPrograma encerrado, obrigada pela interação!\n");
+    return 0;
+}
