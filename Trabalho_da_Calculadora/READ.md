@@ -3,7 +3,7 @@
 as variáveis que foram denominadas, matrizes que é o centro do código, for, if, while e funções que estão sendo utilizadas 
 nesse programa para que fique mais fácil a compreensão antes de utiliza-ló. <3
 
-#Explicação
+# Explicação
 ### Primeiro e de maior importância o meu programa foi feito inteiramente em linguagem em C
 
 ### Segundo, trazendo uma explicação e destaque das variáveis utilizadas, temos:
